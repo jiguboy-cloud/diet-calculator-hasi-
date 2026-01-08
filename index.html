@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet & Nutritionist Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select {
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .summary-grid {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .summary-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-item h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .summary-item p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .meal-card {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+        }
+
+        .meal-card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .meal-card p {
+            margin-bottom: 4px;
+            color: #555;
+        }
+
+        .macro-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .error {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .food-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .patient-controls {
+            display: grid;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .patient-controls {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diet & Nutritionist Calculator</h1>
+
+        <div class="card">
+            <h2>Patient Information</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="patientName">Patient Name *</label>
+                    <input type="text" id="patientName" placeholder="Enter patient name" required>
+                </div>
+                <div class="form-group">
+                    <label for="medicalCondition">Medical Condition</label>
+                    <input type="text" id="medicalCondition" placeholder="Diabetes, Thyroid, PCOS, None">
+                </div>
+            </div>
+
+            <div class="patient-controls">
+                <div class="form-group">
+                    <label for="loadPatient">Load Previous Patient Record</label>
+                    <select id="loadPatient">
+                        <option value="">-- Select Patient --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Patient Data</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="date">Date *</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" required>
+                        <option value="">-- Select --</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="age">Age (years) *</label>
+                    <input type="number" id="age" placeholder="25" min="1" max="120" required>
+                </div>
+                <div class="form-group">
+                    <label for="weight">Weight (kg) *</label>
+                    <input type="number" id="weight" placeholder="70" step="0.1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="height">Height (cm) *</label>
+                    <input type="number" id="height" placeholder="170" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="activity">Activity Level *</label>
+                    <select id="activity" required>
+                        <option value="">-- Select --</option>
+                        <option value="1.2">Sedentary - little or no exercise</option>
+                        <option value="1.375">Lightly active - exercise 1-3 days/week</option>
+                        <option value="1.55">Moderately active - exercise 3-5 days/week</option>
+                        <option value="1.725">Very active - exercise 6-7 days/week</option>
+                        <option value="1.9">Extremely active - very hard exercise & physical job</option>
+                    </select>
+                </div>
+            </div>
+            <div id="errorMsg" class="error"></div>
+            <button class="btn btn-primary" onclick="calculateDiet()">Calculate Diet</button>
+            <button class="btn btn-secondary" onclick="savePatientRecord()">Save Patient Record</button>
+        </div>
+
+        <div id="results" class="results">
+            <div class="card">
+                <h2>Daily Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <h3>BMR (Basal Metabolic Rate)</h3>
+                        <p id="bmrValue">0</p>
+                    </div>
+                    <div class="summary-item">
+                        <h3>TCR (Total Daily Calories)</h3>
+                        <p id="tcrValue">0</p>
+                    </div>
+                    <div class="summary-item">
+                        <h3>Protein Calories</h3>
+                        <p id="proteinCalValue">0</p>
+                    </div>
+                    <div class="summary-item">
+                        <h3>TCR (Non Protein)</h3>
+                        <p id="nonProteinValue">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Meal Distribution</h2>
+                <div id="mealCards"></div>
+            </div>
+
+            <div class="card">
+                <h2>Indian Vegetarian Food Options</h2>
+                <div class="food-table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Portion Size</th>
+                                <th>Calories</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Paneer (Cottage Cheese)</td><td>100g</td><td>265 cal</td></tr>
+                            <tr><td>Moong Dal (Cooked)</td><td>1 cup (200g)</td><td>212 cal</td></tr>
+                            <tr><td>Toor Dal (Cooked)</td><td>1 cup (200g)</td><td>220 cal</td></tr>
+                            <tr><td>Chapati (Whole Wheat)</td><td>1 medium (30g)</td><td>71 cal</td></tr>
+                            <tr><td>Brown Rice (Cooked)</td><td>1 cup (195g)</td><td>216 cal</td></tr>
+                            <tr><td>White Rice (Cooked)</td><td>1 cup (158g)</td><td>205 cal</td></tr>
+                            <tr><td>Mixed Vegetable Sabzi</td><td>1 cup (150g)</td><td>85 cal</td></tr>
+                            <tr><td>Palak Sabzi</td><td>1 cup (180g)</td><td>90 cal</td></tr>
+                            <tr><td>Curd (Plain Yogurt)</td><td>1 cup (245g)</td><td>154 cal</td></tr>
+                            <tr><td>Milk (Full Fat)</td><td>1 cup (244ml)</td><td>149 cal</td></tr>
+                            <tr><td>Rajma (Kidney Beans)</td><td>1 cup (177g)</td><td>225 cal</td></tr>
+                            <tr><td>Chana (Chickpeas)</td><td>1 cup (164g)</td><td>269 cal</td></tr>
+                            <tr><td>Aloo (Potato)</td><td>1 medium (150g)</td><td>110 cal</td></tr>
+                            <tr><td>Ghee</td><td>1 tbsp (14g)</td><td>120 cal</td></tr>
+                            <tr><td>Almonds</td><td>10 pieces (14g)</td><td>82 cal</td></tr>
+                            <tr><td>Walnuts</td><td>7 halves (14g)</td><td>93 cal</td></tr>
+                            <tr><td>Peanuts</td><td>1 oz (28g)</td><td>161 cal</td></tr>
+                            <tr><td>Idli</td><td>2 pieces (100g)</td><td>156 cal</td></tr>
+                            <tr><td>Dosa (Plain)</td><td>1 medium (100g)</td><td>168 cal</td></tr>
+                            <tr><td>Upma</td><td>1 cup (200g)</td><td>250 cal</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Load patient list on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            loadPatientList();
+        });
+
+        // Load patient record when selected
+        document.getElementById('loadPatient').addEventListener('change', function() {
+            if (this.value) {
+                loadPatientData(this.value);
+            }
+        });
+
+        // Database functions
+        function savePatientRecord() {
+            const patientName = document.getElementById('patientName').value.trim();
+            
+            if (!patientName) {
+                alert('Please enter patient name before saving');
+                return;
+            }
+
+            // Get all form data
+            const patientData = {
+                name: patientName,
+                medicalCondition: document.getElementById('medicalCondition').value,
+                date: document.getElementById('date').value,
+                gender: document.getElementById('gender').value,
+                age: document.getElementById('age').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                activity: document.getElementById('activity').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // Check if calculations exist
+            const resultsDiv = document.getElementById('results');
+            if (resultsDiv.style.display !== 'none') {
+                patientData.calculations = {
+                    bmr: document.getElementById('bmrValue').textContent,
+                    tcr: document.getElementById('tcrValue').textContent,
+                    proteinCal: document.getElementById('proteinCalValue').textContent,
+                    nonProtein: document.getElementById('nonProteinValue').textContent,
+                    meals: document.getElementById('mealCards').innerHTML
+                };
+            }
+
+            // Save to localStorage
+            const patients = JSON.parse(localStorage.getItem('patients') || '{}');
+            patients[patientName] = patientData;
+            localStorage.setItem('patients', JSON.stringify(patients));
+
+            alert('Patient record saved successfully!');
+            loadPatientList();
+        }
+
+        function loadPatientList() {
+            const patients = JSON.parse(localStorage.getItem('patients') || '{}');
+            const select = document.getElementById('loadPatient');
+            
+            // Clear existing options except first
+            select.innerHTML = '<option value="">-- Select Patient --</option>';
+            
+            // Add patient names
+            Object.keys(patients).sort().forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+
+        function loadPatientData(patientName) {
+            const patients = JSON.parse(localStorage.getItem('patients') || '{}');
+            const patient = patients[patientName];
+            
+            if (!patient) return;
+
+            // Fill form fields
+            document.getElementById('patientName').value = patient.name;
+            document.getElementById('medicalCondition').value = patient.medicalCondition || '';
+            document.getElementById('date').value = patient.date;
+            document.getElementById('gender').value = patient.gender;
+            document.getElementById('age').value = patient.age;
+            document.getElementById('weight').value = patient.weight;
+            document.getElementById('height').value = patient.height;
+            document.getElementById('activity').value = patient.activity;
+
+            // If calculations exist, display them
+            if (patient.calculations) {
+                document.getElementById('bmrValue').textContent = patient.calculations.bmr;
+                document.getElementById('tcrValue').textContent = patient.calculations.tcr;
+                document.getElementById('proteinCalValue').textContent = patient.calculations.proteinCal;
+                document.getElementById('nonProteinValue').textContent = patient.calculations.nonProtein;
+                document.getElementById('mealCards').innerHTML = patient.calculations.meals;
+                document.getElementById('results').style.display = 'block';
+            }
+        }
+
+        // Calculate diet function
+        function calculateDiet() {
+            // Clear previous errors
+            document.getElementById('errorMsg').textContent = '';
+
+            // Get all input values
+            const gender = document.getElementById('gender').value;
+            const age = parseFloat(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            // Validate inputs
+            if (!gender || !age || !weight || !height || !activity) {
+                document.getElementById('errorMsg').textContent = 'Please fill all required fields';
+                return;
+            }
+
+            // Calculate BMR
+            let bmr;
+            if (gender === 'male') {
+                bmr = 66 + (13.7 * weight) + (5 * height) - (6.8 * age);
+            } else {
+                bmr = 655 + (9.6 * weight) + (1.8 * height) - (4.7 * age);
+            }
+
+            // Calculate TCR (Total Daily Calories)
+            const tcr = bmr * activity;
+
+            // Calculate Protein
+            const proteinGrams = weight * 1;
+            const proteinCalories = proteinGrams * 4;
+
+            // Calculate Non-Protein Calories
+            const nonProteinCalories = tcr - proteinCalories;
+
+            // Calculate Macros from Non-Protein
+            const carbCalories = nonProteinCalories * 0.6;
+            const fatCalories = nonProteinCalories * 0.4;
+
+            // Divide into 4 meals
+            const proteinPerMeal = proteinCalories / 4;
+            const carbPerMeal = carbCalories / 4;
+            const fatPerMeal = fatCalories / 4;
+
+            // Display summary
+            document.getElementById('bmrValue').textContent = Math.round(bmr) + ' cal';
+            document.getElementById('tcrValue').textContent = Math.round(tcr) + ' cal';
+            document.getElementById('proteinCalValue').textContent = Math.round(proteinCalories) + ' cal';
+            document.getElementById('nonProteinValue').textContent = Math.round(nonProteinCalories) + ' cal';
+
+            // Meal times
+            const meals = [
+                { name: 'Breakfast', time: '7:30-9:00 am' },
+                { name: 'Lunch', time: '12:30-1:30 pm' },
+                { name: 'Evening Snack', time: '4:00-5:00 pm' },
+                { name: 'Dinner', time: '7:00-8:00 pm' }
+            ];
+
+            // Generate meal cards
+            let mealHTML = '';
+            meals.forEach(meal => {
+                mealHTML += `
+                    <div class="meal-card">
+                        <h3>${meal.name} (${meal.time})</h3>
+                        <p>Protein: <span class="macro-value">${Math.round(proteinPerMeal)} cal</span></p>
+                        <p>Carbohydrates: <span class="macro-value">${Math.round(carbPerMeal)} cal</span></p>
+                        <p>Fat: <span class="macro-value">${Math.round(fatPerMeal)} cal</span></p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('mealCards').innerHTML = mealHTML;
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
